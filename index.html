@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulation & Modeling Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css" />
+    <meta property="og:image" content="https://bolt.new/static/og_default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+  <body>
+    <div class="dashboard-wrapper">
+
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-logo"><i class="bi bi-cpu-fill"></i></div>
+          <div class="sidebar-brand">
+            <span class="brand-title">Simulation</span>
+            <span class="brand-subtitle">Modeling Dashboard</span>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Simulations</div>
+          <a class="nav-link active" href="#" data-section="bank" id="nav-bank">
+            <i class="bi bi-bank2"></i><span>Bank Queue</span>
+          </a>
+          <a class="nav-link" href="#" data-section="inventory" id="nav-inventory">
+            <i class="bi bi-newspaper"></i><span>Newspaper Sales</span>
+          </a>
+        </nav>
+        <div class="sidebar-footer"><i class="bi bi-mortarboard-fill me-2"></i>Simulation & Modeling</div>
+      </aside>
+
+      <!-- Main -->
+      <main class="main-content">
+        <header class="topbar">
+          <button class="topbar-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button>
+          <div class="topbar-title" id="topbarTitle">Bank Queue Simulation</div>
+          <div class="topbar-meta"><span class="badge badge-model" id="topbarBadge">Single-Server Model</span></div>
+        </header>
+
+        <!-- ====== BANK SECTION ====== -->
+        <section id="section-bank" class="sim-section">
+          <div class="section-hero">
+            <div>
+              <h2 class="section-title">Bank Queue Simulation</h2>
+              <p class="section-desc">Single-server queuing model — arrival &amp; service probability analysis with chronological event visualization.</p>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-12">
+              <div class="sim-card">
+                <div class="sim-card-header"><i class="bi bi-sliders2"></i> Simulation Parameters</div>
+                <div class="sim-card-body">
+                  <div class="row g-3 align-items-end">
+                    <div class="col-md-3 col-sm-6">
+                      <label class="form-label-custom">Number of Customers</label>
+                      <input type="number" id="bank-num-customers" class="form-control form-control-custom" value="10" min="1" max="100" />
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                      <label class="form-label-custom">Start Time (min after 8AM)</label>
+                      <input type="number" id="bank-start-time" class="form-control form-control-custom" value="0" min="0" max="120" />
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                      <label class="form-label-custom">Random Seed</label>
+                      <input type="number" id="bank-seed" class="form-control form-control-custom" value="42" min="1" />
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                      <button class="btn btn-sim w-100" id="btn-run-bank">
+                        <i class="bi bi-play-fill me-2"></i>Run Simulation
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-lg-5">
+              <div class="sim-card h-100">
+                <div class="sim-card-header"><i class="bi bi-table"></i> Original Customer Data</div>
+                <div class="sim-card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table sim-table mb-0" id="bank-raw-table">
+                      <thead><tr><th>ID</th><th>Arrival</th><th>Name</th><th>Service</th><th>Min</th><th>Server</th></tr></thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="row g-4 h-100">
+                <div class="col-md-6">
+                  <div class="sim-card h-100">
+                    <div class="sim-card-header"><i class="bi bi-clock-history"></i> Arrival Probability</div>
+                    <div class="sim-card-body p-0">
+                      <div class="table-responsive">
+                        <table class="table sim-table mb-0" id="arrival-prob-table">
+                          <thead><tr><th>Time</th><th>Prob</th><th>Cum.</th><th>From</th><th>To</th></tr></thead>
+                          <tbody></tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <div class="sim-card-footer">Expected Arrival Time: <strong>4.5 min</strong></div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="sim-card h-100">
+                    <div class="sim-card-header"><i class="bi bi-gear-wide-connected"></i> Service Probability</div>
+                    <div class="sim-card-body p-0">
+                      <div class="table-responsive">
+                        <table class="table sim-table mb-0" id="service-prob-table">
+                          <thead><tr><th>Time</th><th>Prob</th><th>Cum.</th><th>From</th><th>To</th></tr></thead>
+                          <tbody></tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <div class="sim-card-footer">Expected Service Time: <strong>3.2 min</strong></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4" id="bank-stats-row">
+            <div class="col-6 col-md-3">
+              <div class="stat-card">
+                <div class="stat-icon blue"><i class="bi bi-people-fill"></i></div>
+                <div class="stat-value" id="stat-total-customers">—</div>
+                <div class="stat-label">Total Customers</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="stat-card">
+                <div class="stat-icon amber"><i class="bi bi-hourglass-split"></i></div>
+                <div class="stat-value" id="stat-avg-wait">—</div>
+                <div class="stat-label">Avg Wait Time</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="stat-card">
+                <div class="stat-icon green"><i class="bi bi-speedometer2"></i></div>
+                <div class="stat-value" id="stat-server-util">—</div>
+                <div class="stat-label">Server Utilization</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="stat-card">
+                <div class="stat-icon red"><i class="bi bi-stopwatch"></i></div>
+                <div class="stat-value" id="stat-idle-time">—</div>
+                <div class="stat-label">Server Idle Time</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-12">
+              <div class="sim-card">
+                <div class="sim-card-header">
+                  <i class="bi bi-list-columns-reverse"></i> Simulation Table
+                  <span class="ms-auto badge badge-pending" id="bank-sim-status">Awaiting Run</span>
+                </div>
+                <div class="sim-card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table sim-table mb-0" id="bank-sim-table">
+                      <thead>
+                        <tr>
+                          <th>#</th><th>Rand (Arr)</th><th>Inter-Arr</th><th>Arrival</th>
+                          <th>Rand (Svc)</th><th>Svc Time</th><th>Start</th><th>End</th>
+                          <th>Wait</th><th>Server Idle</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td colspan="10" class="empty-state"><i class="bi bi-play-circle me-2"></i>Click "Run Simulation" to generate results</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-12">
+              <div class="sim-card">
+                <div class="sim-card-header"><i class="bi bi-graph-up"></i> Chronological Ordering of Events</div>
+                <div class="sim-card-body">
+                  <div class="chart-container" style="height:340px"><canvas id="bankChronoChart"></canvas></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 mb-4" id="bank-insights-wrap" style="display:none">
+            <div class="sim-card">
+              <div class="sim-card-header"><i class="bi bi-lightbulb-fill"></i> Performance Insights &amp; Recommendations</div>
+              <div class="sim-card-body" id="bank-insights"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ====== INVENTORY SECTION ====== -->
+        <section id="section-inventory" class="sim-section" style="display:none">
+          <div class="section-hero">
+            <div>
+              <h2 class="section-title">Inventory Systems — Newspaper Sales</h2>
+              <p class="section-desc">Optimize daily newspaper order quantity by analyzing demand across political, economic, sport, and normal events.</p>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-12">
+              <div class="sim-card">
+                <div class="sim-card-header"><i class="bi bi-sliders2"></i> Inventory Parameters</div>
+                <div class="sim-card-body">
+                  <div class="row g-3 align-items-end">
+                    <div class="col-md-2 col-sm-4">
+                      <label class="form-label-custom">Order Quantity</label>
+                      <input type="number" id="inv-quantity" class="form-control form-control-custom" value="70" min="1" />
+                    </div>
+                    <div class="col-md-2 col-sm-4">
+                      <label class="form-label-custom">Purchase Cost ($)</label>
+                      <input type="number" id="inv-purchase" class="form-control form-control-custom" value="30" min="1" />
+                    </div>
+                    <div class="col-md-2 col-sm-4">
+                      <label class="form-label-custom">Full Sale Price ($)</label>
+                      <input type="number" id="inv-full-sale" class="form-control form-control-custom" value="60" min="1" />
+                    </div>
+                    <div class="col-md-2 col-sm-4">
+                      <label class="form-label-custom">Salvage Price ($)</label>
+                      <input type="number" id="inv-salvage" class="form-control form-control-custom" value="15" min="0" />
+                    </div>
+                    <div class="col-md-2 col-sm-4">
+                      <label class="form-label-custom">Simulation Days</label>
+                      <input type="number" id="inv-days" class="form-control form-control-custom" value="7" min="1" max="30" />
+                    </div>
+                    <div class="col-md-2 col-sm-4">
+                      <button class="btn btn-sim w-100" id="btn-run-inventory">
+                        <i class="bi bi-play-fill me-2"></i>Run Simulation
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-lg-4">
+              <div class="sim-card h-100">
+                <div class="sim-card-header"><i class="bi bi-bar-chart-steps"></i> Event Demand Profile</div>
+                <div class="sim-card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table sim-table mb-0">
+                      <thead><tr><th>Event</th><th>Min</th><th>Max</th><th>Prob</th></tr></thead>
+                      <tbody>
+                        <tr><td><span class="event-badge political">Political</span></td><td>35</td><td>50</td><td>0.25</td></tr>
+                        <tr><td><span class="event-badge economic">Economic</span></td><td>45</td><td>65</td><td>0.25</td></tr>
+                        <tr><td><span class="event-badge sport">Sport</span></td><td>60</td><td>80</td><td>0.30</td></tr>
+                        <tr><td><span class="event-badge normal">Normal</span></td><td>30</td><td>50</td><td>0.20</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-8">
+              <div class="row g-4">
+                <div class="col-6 col-md-3">
+                  <div class="stat-card">
+                    <div class="stat-icon green"><i class="bi bi-currency-dollar"></i></div>
+                    <div class="stat-value" id="inv-stat-net-profit">—</div>
+                    <div class="stat-label">Avg Net Profit/Day</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="stat-card">
+                    <div class="stat-icon red"><i class="bi bi-x-circle-fill"></i></div>
+                    <div class="stat-value" id="inv-stat-lost-profit">—</div>
+                    <div class="stat-label">Avg Lost Profit/Day</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="stat-card">
+                    <div class="stat-icon amber"><i class="bi bi-recycle"></i></div>
+                    <div class="stat-value" id="inv-stat-salvage">—</div>
+                    <div class="stat-label">Avg Salvage/Day</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="stat-card">
+                    <div class="stat-icon blue"><i class="bi bi-trophy-fill"></i></div>
+                    <div class="stat-value" id="inv-stat-optimal-qty">—</div>
+                    <div class="stat-label">Optimal Quantity</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-12">
+              <div class="sim-card">
+                <div class="sim-card-header">
+                  <i class="bi bi-list-columns-reverse"></i> Daily Transactions Table
+                  <span class="ms-auto badge badge-pending" id="inv-sim-status">Awaiting Run</span>
+                </div>
+                <div class="sim-card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table sim-table mb-0" id="inv-sim-table">
+                      <thead>
+                        <tr>
+                          <th>Day</th><th>Event</th><th>Demand</th><th>Full Sales</th>
+                          <th>Salvage Sales</th><th>Revenue ($)</th><th>Cost ($)</th>
+                          <th>Net Profit ($)</th><th>Lost Profit ($)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td colspan="9" class="empty-state"><i class="bi bi-play-circle me-2"></i>Click "Run Simulation" to generate results</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+              <div class="sim-card h-100">
+                <div class="sim-card-header"><i class="bi bi-bar-chart-fill"></i> Daily Profit vs Lost Profit</div>
+                <div class="sim-card-body">
+                  <div class="chart-container" style="height:300px"><canvas id="invProfitChart"></canvas></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <div class="sim-card h-100">
+                <div class="sim-card-header"><i class="bi bi-pie-chart-fill"></i> Event Distribution</div>
+                <div class="sim-card-body">
+                  <div class="chart-container" style="height:300px"><canvas id="invEventChart"></canvas></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-12">
+              <div class="sim-card">
+                <div class="sim-card-header"><i class="bi bi-graph-up-arrow"></i> Sales Breakdown per Day</div>
+                <div class="sim-card-body">
+                  <div class="chart-container" style="height:280px"><canvas id="invSalesChart"></canvas></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 mb-4" id="inv-insights-wrap" style="display:none">
+            <div class="sim-card">
+              <div class="sim-card-header"><i class="bi bi-lightbulb-fill"></i> Optimization Analysis</div>
+              <div class="sim-card-body" id="inv-insights"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
