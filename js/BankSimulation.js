@@ -1,19 +1,10 @@
-// ================================================================
-//  Bank Queue Simulation — OOP Implementation
-//  Single-Server Model (M/G/1-like with fixed probability tables)
-// ================================================================
 
-/**
- * Seeded Pseudo-Random Number Generator (LCG).
- * Produces deterministic sequences for reproducible simulations.
- */
 class SeededRandom {
   constructor(seed = 42) {
     this.seed = seed >>> 0;
   }
 
   next() {
-    // LCG parameters (Numerical Recipes)
     this.seed = (Math.imul(1664525, this.seed) + 1013904223) >>> 0;
     return this.seed / 0x100000000;
   }
@@ -23,25 +14,19 @@ class SeededRandom {
     return Math.floor(this.next() * max);
   }
 }
-
-// ----------------------------------------------------------------
-// Customer Class
-// ----------------------------------------------------------------
 export class Customer {
   constructor(id, arrivalTime, randArrival, interArrival, randService, serviceDuration) {
     this.id = id;
-    this.arrivalTime = arrivalTime;       // clock minute of arrival
-    this.randArrival = randArrival;       // random number used for inter-arrival
-    this.interArrival = interArrival;     // inter-arrival minutes
-    this.randService = randService;       // random number used for service
+    this.arrivalTime = arrivalTime;      
+    this.randArrival = randArrival;      
+    this.interArrival = interArrival;     
+    this.randService = randService;      
     this.serviceDuration = serviceDuration;
-    this.startTime = 0;                   // service start (clock)
-    this.endTime = 0;                     // service end (clock)
-    this.waitTime = 0;                    // time waiting in queue
-    this.serverIdleTime = 0;             // time server was idle before this customer
+    this.startTime = 0;                   
+    this.endTime = 0;                    
+    this.waitTime = 0;                  
+    this.serverIdleTime = 0;            
   }
-
-  /** Format a clock minute to "HH:MM AM/PM" string (base 8:00 AM). */
   static formatTime(minutes) {
     const totalMins = 8 * 60 + minutes;
     const h24 = Math.floor(totalMins / 60);
@@ -52,15 +37,7 @@ export class Customer {
   }
 }
 
-// ----------------------------------------------------------------
-// BankSim Class
-// ----------------------------------------------------------------
 export class BankSim {
-  /**
-   * Arrival probability table.
-   * Each entry: { time (min), prob, cumulative, from, to }
-   * Random digit range is [from, to] inclusive (0-based out of 1000).
-   */
   static ARRIVAL_TABLE = [
     { time: 1, prob: 0.125, cum: 0.125, from: 0,   to: 124  },
     { time: 2, prob: 0.125, cum: 0.250, from: 125,  to: 249  },
@@ -72,10 +49,6 @@ export class BankSim {
     { time: 8, prob: 0.125, cum: 1.000, from: 875,  to: 999  },
   ];
 
-  /**
-   * Service probability table.
-   * Random digit range is [from, to] inclusive (0-based out of 100).
-   */
   static SERVICE_TABLE = [
     { time: 1, prob: 0.10, cum: 0.10, from: 0,  to: 9  },
     { time: 2, prob: 0.20, cum: 0.30, from: 10, to: 29 },
@@ -85,7 +58,6 @@ export class BankSim {
     { time: 6, prob: 0.05, cum: 1.00, from: 95, to: 99 },
   ];
 
-  /** Raw dataset from task specification */
   static RAW_DATA = [
     { id: 1,  arrivalTime: '8:00', name: 'a', service: 'NewAccount', duration: 10, server: 'Sr01' },
     { id: 2,  arrivalTime: '8:01', name: 'b', service: 'Inquiry',    duration:  3, server: 'Sr02' },
@@ -106,7 +78,6 @@ export class BankSim {
     this._rng = new SeededRandom(seed);
   }
 
-  /** Map a random int [0,999] to an inter-arrival time. */
   _getInterArrival(rand) {
     for (const row of BankSim.ARRIVAL_TABLE) {
       if (rand >= row.from && rand <= row.to) return row.time;
@@ -114,8 +85,7 @@ export class BankSim {
     return BankSim.ARRIVAL_TABLE[BankSim.ARRIVAL_TABLE.length - 1].time;
   }
 
-  /** Map a random int [0,99] to a service duration. */
-  _getServiceDuration(rand) {
+_getServiceDuration(rand) {
     for (const row of BankSim.SERVICE_TABLE) {
       if (rand >= row.from && rand <= row.to) return row.time;
     }
@@ -130,14 +100,13 @@ export class BankSim {
    */
   simulate(numCustomers, startTime = 0) {
     const customers = [];
-    let clockTime = startTime;    // current arrival clock
-    let serverFreeAt = startTime; // when server becomes available
+    let clockTime = startTime;    
+    let serverFreeAt = startTime;
     let totalWait = 0;
     let totalIdle = 0;
     let totalBusy = 0;
 
     for (let i = 1; i <= numCustomers; i++) {
-      // For customer 1, inter-arrival is 0 (arrives at startTime)
       const randArrival = this._rng.nextInt(1000);
       const interArrival = i === 1 ? 0 : this._getInterArrival(randArrival);
       clockTime = i === 1 ? startTime : clockTime + interArrival;
@@ -148,12 +117,10 @@ export class BankSim {
       const c = new Customer(i, clockTime, randArrival, interArrival, randService, serviceDuration);
 
       if (clockTime >= serverFreeAt) {
-        // Server is idle — customer starts immediately
         c.serverIdleTime = clockTime - serverFreeAt;
         c.startTime = clockTime;
         totalIdle += c.serverIdleTime;
       } else {
-        // Server is busy — customer must wait
         c.serverIdleTime = 0;
         c.startTime = serverFreeAt;
       }
@@ -183,14 +150,9 @@ export class BankSim {
     return { customers, stats };
   }
 
-  /**
-   * Build step-function data for the Chronological Ordering of Events chart.
-   * Returns arrays of { x: clockMinute, y: numInSystem } segments.
-   */
   static buildChronoData(customers) {
     if (!customers.length) return { labels: [], data: [] };
 
-    // Collect all events: arrival (+1) and departure (-1)
     const events = [];
     for (const c of customers) {
       events.push({ time: c.arrivalTime, delta: 1, label: `C${c.id} arrives` });
@@ -202,12 +164,10 @@ export class BankSim {
     let inSystem = 0;
     let prevTime = customers[0].arrivalTime;
 
-    // Start at zero
     points.push({ x: prevTime, y: 0 });
 
     for (const ev of events) {
       if (ev.time !== prevTime) {
-        // Carry last y to this time (step effect)
         points.push({ x: ev.time, y: inSystem });
       }
       inSystem += ev.delta;
@@ -215,15 +175,11 @@ export class BankSim {
       prevTime = ev.time;
     }
 
-    // End point
     points.push({ x: prevTime + 2, y: 0 });
 
     return points;
   }
 
-  /**
-   * Generate performance recommendations based on simulation stats.
-   */
   static generateInsights(stats) {
     const insights = [];
 

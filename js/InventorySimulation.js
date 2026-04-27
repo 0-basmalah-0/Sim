@@ -1,11 +1,3 @@
-// ================================================================
-//  Inventory Systems — Newspaper Sales Simulation
-//  Models daily profit, lost profit, and salvage under varied events
-// ================================================================
-
-/**
- * Seeded LCG random generator (same as BankSimulation for consistency).
- */
 class SeededRandom {
   constructor(seed = 99) {
     this.seed = seed >>> 0;
@@ -17,10 +9,6 @@ class SeededRandom {
   nextInt(max) { return Math.floor(this.next() * max); }
   nextIntRange(min, max) { return min + this.nextInt(max - min + 1); }
 }
-
-// ----------------------------------------------------------------
-// DailyRecord — represents one day's simulation result
-// ----------------------------------------------------------------
 export class DailyRecord {
   constructor({ day, event, demand, quantity, fullSalePrice, purchasePrice, salvagePrice }) {
     this.day = day;
@@ -28,13 +16,11 @@ export class DailyRecord {
     this.demand = demand;
     this.quantity = quantity;
 
-    // Sales logic: can't sell more than you have, or more than demand
     this.fullSales = Math.min(demand, quantity);
     this.unsold = quantity - this.fullSales;
     this.salvageSales = this.unsold;
-    this.lostSales = Math.max(0, demand - quantity); // demand exceeds stock
+    this.lostSales = Math.max(0, demand - quantity); 
 
-    // Financial calculations
     this.revenue = this.fullSales * fullSalePrice + this.salvageSales * salvagePrice;
     this.cost = quantity * purchasePrice;
     this.netProfit = this.revenue - this.cost;
@@ -42,13 +28,7 @@ export class DailyRecord {
   }
 }
 
-// ----------------------------------------------------------------
-// InventorySim Class
-// ----------------------------------------------------------------
 export class InventorySim {
-  /**
-   * Static default days from the task specification.
-   */
   static SAMPLE_DAYS = [
     { day: 1, event: 'political', demand: 40 },
     { day: 2, event: 'economic',  demand: 50 },
@@ -59,10 +39,6 @@ export class InventorySim {
     { day: 7, event: 'political', demand: 75 },
   ];
 
-  /**
-   * Event types with demand ranges and selection probabilities.
-   * Probabilities must sum to 1.
-   */
   static EVENTS = [
     { type: 'political', prob: 0.25, minDemand: 35, maxDemand: 50 },
     { type: 'economic',  prob: 0.25, minDemand: 45, maxDemand: 65 },
@@ -74,7 +50,6 @@ export class InventorySim {
     this._rng = new SeededRandom(seed);
   }
 
-  /** Pick a random event type based on probability weights. */
   _pickEvent() {
     const r = this._rng.next();
     let cumulative = 0;
@@ -100,11 +75,9 @@ export class InventorySim {
       let event, demand;
 
       if (useSampleData && d <= InventorySim.SAMPLE_DAYS.length) {
-        // Use fixed task data
         event = InventorySim.SAMPLE_DAYS[d - 1].event;
         demand = InventorySim.SAMPLE_DAYS[d - 1].demand;
       } else {
-        // Generate randomly
         const ev = this._pickEvent();
         event = ev.type;
         demand = this._rng.nextIntRange(ev.minDemand, ev.maxDemand);
@@ -120,7 +93,6 @@ export class InventorySim {
     return { records, stats, summary, optimal };
   }
 
-  /** Compute aggregate statistics across all records. */
   _computeStats(records) {
     const n = records.length;
     const sum = (fn) => records.reduce((acc, r) => acc + fn(r), 0);
@@ -139,7 +111,6 @@ export class InventorySim {
     };
   }
 
-  /** Summarize results by event type. */
   _buildEventSummary(records) {
     const grouped = {};
     for (const r of records) {
@@ -159,10 +130,6 @@ export class InventorySim {
     });
   }
 
-  /**
-   * Estimate optimal order quantity by testing quantities in range.
-   * Returns the quantity that maximises expected daily net profit.
-   */
   _suggestOptimalQty(params) {
     const { purchasePrice, fullSalePrice, salvagePrice } = params;
     const candidates = [];
@@ -187,7 +154,6 @@ export class InventorySim {
     return candidates.reduce((best, c) => c.expectedProfit > best.expectedProfit ? c : best, candidates[0]);
   }
 
-  /** Generate insights and optimization recommendations. */
   static generateInsights(stats, records, optimal, params) {
     const insights = [];
     const { quantity } = params;
@@ -238,7 +204,6 @@ export class InventorySim {
              Worst day: <strong>$${stats.minProfit.toFixed(0)}</strong>.`,
     });
 
-    // Event type analysis
     const sportDays = records.filter(r => r.event === 'sport');
     if (sportDays.length) {
       const sportAvg = sportDays.reduce((s, r) => s + r.netProfit, 0) / sportDays.length;
